@@ -1,0 +1,33 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "KilnLink account",
+        "description": "Sign in with the email and password you use for the KilnLink app. This integration only reads data; it cannot start or change firings.",
+        "data": {"email": "Email", "password": "Password"}
+      },
+      "reauth_confirm": {
+        "title": "Sign in to KilnLink again",
+        "description": "KilnLink rejected the saved password. Enter your current password.",
+        "data": {"password": "Password"}
+      }
+    },
+    "error": {
+      "invalid_auth": "KilnLink rejected that email or password.",
+      "cannot_connect": "Couldn't reach the KilnLink servers.",
+      "no_kilns": "Signed in, but this account has no kilns."
+    },
+    "abort": {
+      "already_configured": "This KilnLink account is already set up.",
+      "reauth_successful": "Signed in again."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "KilnLink options",
+        "data": {"scan_interval": "Check every (seconds)"}
+      }
+    }
+  }
+}

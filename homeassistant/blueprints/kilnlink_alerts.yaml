@@ -1,0 +1,138 @@
+blueprint:
+  name: KilnLink kiln alerts
+  description: >
+    Phone notifications from the KilnLink (unofficial) integration: firing
+    started, firing finished, alarm, controller error, kiln stopped reporting,
+    and "cooled enough to open".
+  domain: automation
+  input:
+    kiln_device:
+      name: Kiln
+      selector:
+        device:
+          integration: kilnlink
+    phone:
+      name: Phone to notify
+      selector:
+        device:
+          integration: mobile_app
+    temperature_sensor:
+      name: Kiln temperature sensor
+      selector:
+        entity:
+          domain: sensor
+          integration: kilnlink
+          device_class: temperature
+    firing_sensor:
+      name: Kiln "Firing" sensor
+      selector:
+        entity:
+          domain: binary_sensor
+          integration: kilnlink
+    alarm_sensor:
+      name: Kiln "Alarm" sensor
+      selector:
+        entity:
+          domain: binary_sensor
+          integration: kilnlink
+    error_sensor:
+      name: Kiln "Error" sensor
+      selector:
+        entity:
+          domain: binary_sensor
+          integration: kilnlink
+    online_sensor:
+      name: Kiln "Reporting to cloud" sensor
+      selector:
+        entity:
+          domain: binary_sensor
+          integration: kilnlink
+    open_temperature:
+      name: Safe-to-open temperature
+      description: Notify once the kiln cools below this after a firing (in your HA temperature unit).
+      default: 125
+      selector:
+        number:
+          min: 50
+          max: 500
+          step: 5
+
+mode: queued
+
+trigger:
+  - id: started
+    platform: state
+    entity_id: !input firing_sensor
+    from: "off"
+    to: "on"
+  - id: finished
+    platform: event
+    event_type: kilnlink_firing_ended
+  - id: alarm
+    platform: state
+    entity_id: !input alarm_sensor
+    to: "on"
+  - id: error
+    platform: state
+    entity_id: !input error_sensor
+    to: "on"
+  - id: offline
+    platform: state
+    entity_id: !input online_sensor
+    to: "off"
+    for: "00:05:00"
+  - id: cooled
+    platform: numeric_state
+    entity_id: !input temperature_sensor
+    below: !input open_temperature
+
+variables:
+  firing_sensor: !input firing_sensor
+  temperature_sensor: !input temperature_sensor
+
+action:
+  - choose:
+      - conditions: "{{ trigger.id == 'started' }}"
+        sequence:
+          - device_id: !input phone
+            domain: mobile_app
+            type: notify
+            title: "Kiln firing started"
+            message: "Firing started at {{ states(temperature_sensor) | int(0) }}°."
+      - conditions: "{{ trigger.id == 'finished' }}"
+        sequence:
+          - device_id: !input phone
+            domain: mobile_app
+            type: notify
+            title: "Kiln firing finished"
+            message: >
+              {{ trigger.event.data.name }} finished {{ trigger.event.data.program or 'its program' }}.
+              Peak {{ trigger.event.data.max_temp_f }}°F.
+      - conditions: "{{ trigger.id == 'alarm' }}"
+        sequence:
+          - device_id: !input phone
+            domain: mobile_app
+            type: notify
+            title: "Kiln alarm"
+            message: "The kiln's temperature alarm went off ({{ states(temperature_sensor) | int(0) }}°)."
+      - conditions: "{{ trigger.id == 'error' }}"
+        sequence:
+          - device_id: !input phone
+            domain: mobile_app
+            type: notify
+            title: "Kiln error"
+            message: "The kiln controller reported an error. Check the kiln."
+      - conditions: "{{ trigger.id == 'offline' and is_state(firing_sensor, 'on') }}"
+        sequence:
+          - device_id: !input phone
+            domain: mobile_app
+            type: notify
+            title: "Kiln stopped reporting"
+            message: "No update from the kiln for 15+ minutes while firing. Check the kiln in person."
+      - conditions: "{{ trigger.id == 'cooled' and is_state(firing_sensor, 'off') }}"
+        sequence:
+          - device_id: !input phone
+            domain: mobile_app
+            type: notify
+            title: "Kiln has cooled"
+            message: "Kiln is down to {{ states(temperature_sensor) | int(0) }}°. Safe to open."

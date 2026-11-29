@@ -1,0 +1,56 @@
+# Kiln dashboard for Home Assistant.
+# Settings > Dashboards > Add dashboard > (new) > ⋮ > Raw configuration editor, paste this.
+# Entity IDs assume the kiln device is named "Serena"; adjust if HA named them differently.
+title: Kiln
+views:
+  - title: Kiln
+    icon: mdi:fire
+    cards:
+      - type: entities
+        title: Serena
+        entities:
+          - entity: sensor.serena_mode
+          - entity: binary_sensor.serena_firing
+          - entity: sensor.serena_program
+          - entity: sensor.serena_step
+          - entity: sensor.serena_set_point
+          - entity: sensor.serena_estimated_time_remaining
+          - entity: sensor.serena_firing_time
+          - entity: sensor.serena_hold_time
+          - entity: sensor.serena_delay_start
+          - entity: sensor.serena_max_temperature_this_firing
+          - entity: binary_sensor.serena_alarm
+          - entity: binary_sensor.serena_error
+      - type: gauge
+        entity: sensor.serena_temperature
+        name: Temperature
+        min: 0
+        max: 2400
+        severity:
+          green: 0
+          yellow: 1000
+          red: 1900
+      # Firing log: HA records every reading, so this is a log of each firing
+      # even though KilnLink's own history needs a paid plan.
+      - type: history-graph
+        title: Last 24 hours
+        hours_to_show: 24
+        entities:
+          - entity: sensor.serena_temperature
+          - entity: sensor.serena_set_point
+      - type: statistics-graph
+        title: Peak temperature by day (last 60 days)
+        days_to_show: 60
+        period: day
+        stat_types: [max]
+        chart_type: bar
+        entities:
+          - sensor.serena_temperature
+      - type: logbook
+        title: Firing log
+        hours_to_show: 720
+        entities:
+          - sensor.serena_mode
+          - binary_sensor.serena_firing
+          - binary_sensor.serena_alarm
+          - binary_sensor.serena_error

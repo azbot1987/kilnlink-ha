@@ -1,0 +1,153 @@
+{
+  "kilns": [
+    {
+      "name": "SN-123456789",
+      "mac_address": "000000000000",
+      "serial_number": "123456789",
+      "product": "SDI",
+      "is_premium": false,
+      "latest_firing": {
+        "start_time": "1794937068460",
+        "ended": true,
+        "update_time": "1795508799663",
+        "just_ended": false,
+        "starting_temp": {
+          "z1": 9999,
+          "z2": 62,
+          "z3": 9999
+        },
+        "ended_time": "1795035565978"
+      },
+      "status": {
+        "board_t": 70,
+        "alarm": "OFF",
+        "diag": {
+          "a1": 19,
+          "a2": 7,
+          "a3": 19,
+          "nl": 249,
+          "fl": 236,
+          "v1": 1971,
+          "v2": 1971,
+          "v3": 1971,
+          "vs": 1971,
+          "board_t": 70,
+          "last_err": "255"
+        },
+        "error": {
+          "err_text": "No Errors",
+          "err_num": 255,
+          "last_err": "255"
+        },
+        "firing": {
+          "set_pt": 0,
+          "step": "Ramp 1 of 6",
+          "fire_min": 0,
+          "fire_hour": 0,
+          "hold_min": 0,
+          "hold_hour": 0,
+          "start_min": 31,
+          "start_hour": 11,
+          "cost": "0.00",
+          "max_temp": 247,
+          "etr": "0",
+          "cost_raw": 0
+        },
+        "fw": "SDI-1.16.0",
+        "num_fire": 42,
+        "mode": "Delay Start",
+        "t1": 71,
+        "t2": 71,
+        "t3": 71,
+        "_id": "000000000000000000000001"
+      },
+      "config": {
+        "err_codes": "On",
+        "t_scale": "C",
+        "no_load": 0,
+        "full_load": 0,
+        "num_zones": 1,
+        "_id": "000000000000000000000002"
+      },
+      "program": {
+        "name": "Cone 03 Medium",
+        "type": "Glaze",
+        "num_steps": 6,
+        "alarm_t": 2192,
+        "speed": "Medium Slow",
+        "cone": "Cone 03",
+        "steps": [
+          {
+            "num": 1,
+            "t": 180,
+            "hr": 0,
+            "mn": 0,
+            "rt": 200,
+            "_id": "000000000000000000000003"
+          },
+          {
+            "num": 2,
+            "t": 250,
+            "hr": 0,
+            "mn": 0,
+            "rt": 200,
+            "_id": "000000000000000000000004"
+          },
+          {
+            "num": 3,
+            "t": 1000,
+            "hr": 0,
+            "mn": 0,
+            "rt": 400,
+            "_id": "000000000000000000000005"
+          },
+          {
+            "num": 4,
+            "t": 1150,
+            "hr": 0,
+            "mn": 0,
+            "rt": 180,
+            "_id": "000000000000000000000006"
+          },
+          {
+            "num": 5,
+            "t": 1737,
+            "hr": 0,
+            "mn": 0,
+            "rt": 300,
+            "_id": "000000000000000000000007"
+          },
+          {
+            "num": 6,
+            "t": 1987,
+            "hr": 0,
+            "mn": 0,
+            "rt": 120,
+            "_id": "000000000000000000000008"
+          }
+        ],
+        "_id": "000000000000000000000009"
+      },
+      "log_request": false,
+      "initial_config": {
+        "tc_type": "K",
+        "top_temp": 2400,
+        "num_zones": 1,
+        "temp_scale": "F",
+        "product": "SDI",
+        "manufacturer": "1"
+      },
+      "firmware_versions": [
+        "SDI-1.14.0",
+        "SDI-1.16.0"
+      ],
+      "addedManually": false,
+      "external_id": "XXXXXXXXX",
+      "createdAt": "2025-10-13T12:49:55.756Z",
+      "updatedAt": "2026-11-24T08:29:40.003Z",
+      "firings_count": 42,
+      "firmware_version_update_timestamp": "2026-11-24T05:53:29.778Z",
+      "latest_firing_start_time": "1794937068460"
+    }
+  ]
+}

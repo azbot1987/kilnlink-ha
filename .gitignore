@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv-ha/
+.claude/settings.local.json
+
+# Raw API captures from kilnlink.py (contain your serial number, MAC and account id)
+data/
