@@ -41,6 +41,9 @@ before you installed it won't appear.
 4. Optional: set how often it checks (default 60 s, minimum 30 s) under the
    integration's **Configure**. Please don't go lower: every check hits Skutt's servers.
 
+The integration shows its own flame icon on Home Assistant 2026.3 and newer
+(older versions show a generic placeholder).
+
 ### Install by hand
 
 Copy `custom_components/kilnlink` into your HA config folder as
