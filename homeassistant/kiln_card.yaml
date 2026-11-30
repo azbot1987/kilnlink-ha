@@ -80,7 +80,8 @@ cards:
   # Time left / firing for / finish time, side by side.
   # KilnLink sends time left as text like "11h 3m"; "H:MM" and plain minutes also work.
   # The finish time counts from the kiln's last report, not from now, so it doesn't
-  # creep later while the kiln isn't sending new readings.
+  # creep later while the kiln isn't sending new readings (see the footer for when
+  # the kiln last reported).
   - type: grid
     columns: 3
     square: false
@@ -114,7 +115,6 @@ cards:
         content: |
           {%- set seen = states('sensor.serena_last_report') -%}
           {%- set base = as_local(as_datetime(seen)) if seen not in ['unknown', 'unavailable', ''] else now() -%}
-          {%- set age = ((now() - base).total_seconds() / 60) | int -%}
           {%- set s = states('sensor.serena_estimated_time_remaining') | string | trim | lower -%}
           {%- set hs = s | regex_findall('(\d+)\s*h') -%}
           {%- set ms = s | regex_findall('(\d+)\s*m') -%}
@@ -133,7 +133,6 @@ cards:
           {%- set t = base + timedelta(minutes=m) -%}
           {%- set day = 'today' if t.date() == now().date() else 'tomorrow' if (t.date() - now().date()).days == 1 else t.strftime('%a %-d %b') -%}
           {{ t.strftime('%-I:%M %p') | lower }} {{ day }}
-          {%- if age >= 5 %}<br><small>⚠️ as of {{ base.strftime('%-I:%M %p') | lower }} ({{ age }} min ago)</small>{% endif %}
           {%- else %}—{% endif %}
 
   # Firing numbers.
