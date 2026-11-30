@@ -1,6 +1,7 @@
 # Kiln status card: one card with everything the KilnLink integration exposes.
 # Built-in cards only (no HACS). On any dashboard: Edit > Add card > Manual, paste this.
-# Entity IDs assume the kiln device is named "Serena". If yours differs, find/replace "serena_".
+# Entity IDs assume the kiln device is named "Serena": replace every "serena_" with your
+# kiln's prefix first. See "Using the dashboard and card" in the README.
 # Temperatures are shown in your HA unit (the gauge scale assumes °C; see its comment for °F).
 # Program step targets/rates are always °F (raw controller values).
 type: vertical-stack

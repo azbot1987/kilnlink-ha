@@ -1,6 +1,7 @@
 # Kiln dashboard for Home Assistant.
 # Settings > Dashboards > Add dashboard > (new) > ⋮ > Raw configuration editor, paste this.
-# Entity IDs assume the kiln device is named "Serena"; adjust if HA named them differently.
+# Entity IDs assume the kiln device is named "Serena": replace every "serena_" with your
+# kiln's prefix first. See "Using the dashboard and card" in the README.
 title: Kiln
 views:
   - title: Kiln
@@ -25,11 +26,12 @@ views:
         entity: sensor.serena_temperature
         name: Temperature
         min: 0
-        max: 2400
+        # Scale is in °C. For °F use max 2400, yellow 1000, red 1900.
+        max: 1320
         severity:
           green: 0
-          yellow: 1000
-          red: 1900
+          yellow: 540
+          red: 1040
       # Firing log: HA records every reading, so this is a log of each firing
       # even though KilnLink's own history needs a paid plan.
       - type: history-graph

@@ -84,6 +84,35 @@ dashboard (Add card > Manual): current mode and program, alarm/error banners,
 temperature gauge, firing numbers, the program's steps with the current one
 highlighted, a 12-hour chart and lifetime stats. Built-in cards only.
 
+### Using the dashboard and card
+
+Both files were written for a kiln named "Serena", so every entity ID in them
+starts with `serena_` (for example `sensor.serena_temperature`). Before pasting:
+
+1. Find your kiln's prefix. Go to Settings › Devices & services › Devices, open
+   your kiln and click its **Temperature** sensor, then ⚙️. The entity ID is shown
+   there, e.g. `sensor.my_kiln_temperature`, so the prefix is `my_kiln`.
+2. Open the file in a text editor and replace every `serena_` with your prefix
+   followed by `_` (e.g. `my_kiln_`). Use "replace all": the card uses it about
+   30 times and the dashboard about 20.
+3. If your Home Assistant uses °F, change the temperature gauge. Both files
+   assume °C:
+
+   | | °C (as shipped) | °F |
+   |---|---|---|
+   | Card gauge `max` | 1320 | 2400 |
+   | Card gauge `segments` `from` | 0, 315, 650, 980 | 0, 600, 1200, 1800 |
+   | Dashboard gauge `max` | 1320 | 2400 |
+   | Dashboard gauge `severity` | yellow 540, red 1040 | yellow 1000, red 1900 |
+
+4. Paste it in: the dashboard into a new dashboard's raw configuration editor, the
+   card with Edit dashboard › Add card › Manual.
+
+If you see "Entity not available" on the cards, a prefix was missed or mistyped.
+
+Program step temperatures in the card are always °F, because that's what the
+controller sends.
+
 Run the tests with:
 
     pip install pytest-homeassistant-custom-component
