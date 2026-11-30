@@ -113,6 +113,12 @@ def explore():
     for name, path in (("kilns_view", "/kilns/view"), ("kilns_slim", "/kilns/slim")):
         status, resp = request("POST", KILN_API + path, {"ids": ids}, token)
         print(path, "HTTP", status)
+        if status != 200:
+            # Keep the last good capture; save the error beside it instead.
+            save(name + "_error", resp)
+            if status in (400, 401, 403):
+                print("  sign-in has probably expired: run `python3 kilnlink.py login`")
+            continue
         save(name, resp)
         if name == "kilns_view" and status == 200:
             kilns = resp.get("kilns", resp) if isinstance(resp, dict) else resp
@@ -123,7 +129,7 @@ def explore():
                                        {"mac_address": mac, "serial_number": serial, "page": 0,
                                         "limit": True, "start_date": None, "end_date": None}, token)
                     print("/kilns/history", serial, "HTTP", s2)
-                    save("history_" + str(serial), hist)
+                    save("history_" + str(serial) + ("" if s2 == 200 else "_error"), hist)
 
 
 if __name__ == "__main__":
