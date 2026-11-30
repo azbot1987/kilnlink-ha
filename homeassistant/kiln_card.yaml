@@ -88,8 +88,13 @@ cards:
 
       # Time left / firing for / finish time (local), as hours + minutes.
       # KilnLink sends time left as text like "11h 3m"; "H:MM" and plain minutes also work.
+      # The finish time counts from the kiln's last report, not from now, so it doesn't
+      # creep later while the kiln isn't sending new readings.
       - type: markdown
         content: |
+          {%- set seen = states('sensor.serena_last_report') -%}
+          {%- set base = as_local(as_datetime(seen)) if seen not in ['unknown', 'unavailable', ''] else now() -%}
+          {%- set age = ((now() - base).total_seconds() / 60) | int -%}
           {%- set s = states('sensor.serena_estimated_time_remaining') | string | trim | lower -%}
           {%- set hs = s | regex_findall('(\d+)\s*h') -%}
           {%- set ms = s | regex_findall('(\d+)\s*m') -%}
@@ -105,7 +110,7 @@ cards:
           {%- endif -%}
           {%- if m > 0 -%}
           {%- set left = (m // 60) ~ ' h ' ~ ('%02d' % (m % 60)) ~ ' min' -%}
-          {%- set t = now() + timedelta(minutes=m) -%}
+          {%- set t = base + timedelta(minutes=m) -%}
           {%- set day = 'today' if t.date() == now().date() else 'tomorrow' if (t.date() - now().date()).days == 1 else t.strftime('%a %-d %b') -%}
           {%- set done = (t.strftime('%-I:%M %p') | lower) ~ ' ' ~ day -%}
           {%- elif m == 0 or s in ['unknown', 'unavailable', ''] -%}
@@ -120,7 +125,7 @@ cards:
           {%- set fm = f | float(0) | round(0) | int -%}
           {%- set fired = (fm // 60) ~ ' h ' ~ ('%02d' % (fm % 60)) ~ ' min' -%}
           {%- endif -%}
-          <center>⏳ <b>Time left</b><br>{{ left }}<br><br>⏱️ <b>Firing for</b><br>{{ fired }}<br><br>🏁 <b>Finishes</b><br>{{ done }}</center>
+          <center>⏳ <b>Time left</b><br>{{ left }}<br><br>⏱️ <b>Firing for</b><br>{{ fired }}<br><br>🏁 <b>Finishes</b><br>{{ done }}{% if age >= 5 %}<br><br><small>⚠️ as of {{ base.strftime('%-I:%M %p') | lower }} ({{ age }} min ago)</small>{% endif %}</center>
 
   # Firing numbers.
   - type: grid
