@@ -59,37 +59,57 @@ cards:
         {% if seen not in ['unknown', 'unavailable'] %}Last heard from {{ relative_time(as_datetime(seen)) }} ago.{% else %}No recent report from the kiln.{% endif %}
         Readings below may be stale.</ha-alert>
 
-  # Live temperature (2/3) beside firing times (1/3). A built-in horizontal stack
-  # splits evenly; for an exact 2/3 + 1/3 split, install layout-card (HACS) and swap
-  # "type: horizontal-stack" for:
-  #   type: custom:layout-card
-  #   layout_type: custom:grid-layout
-  #   layout:
-  #     grid-template-columns: 2fr 1fr
-  #     grid-gap: 8px
-  - type: horizontal-stack
-    cards:
-      # Gauge scale is in °C. For °F use max 2400 and bands from 600 / 1200 / 1800.
-      - type: gauge
-        entity: sensor.serena_temperature
-        name: Temperature
-        needle: true
-        min: 0
-        max: 1320
-        segments:
-          - from: 0
-            color: "#9e9e9e"
-          - from: 315
-            color: "#ff9800"
-          - from: 650
-            color: "#f4511e"
-          - from: 980
-            color: "#d32f2f"
+  # Live temperature, full width. Gauge scale is in °C.
+  # For °F use max 2400 and bands from 600 / 1200 / 1800.
+  - type: gauge
+    entity: sensor.serena_temperature
+    name: Temperature
+    needle: true
+    min: 0
+    max: 1320
+    segments:
+      - from: 0
+        color: "#9e9e9e"
+      - from: 315
+        color: "#ff9800"
+      - from: 650
+        color: "#f4511e"
+      - from: 980
+        color: "#d32f2f"
 
-      # Time left / firing for / finish time (local), as hours + minutes.
-      # KilnLink sends time left as text like "11h 3m"; "H:MM" and plain minutes also work.
-      # The finish time counts from the kiln's last report, not from now, so it doesn't
-      # creep later while the kiln isn't sending new readings.
+  # Time left / firing for / finish time, side by side.
+  # KilnLink sends time left as text like "11h 3m"; "H:MM" and plain minutes also work.
+  # The finish time counts from the kiln's last report, not from now, so it doesn't
+  # creep later while the kiln isn't sending new readings.
+  - type: grid
+    columns: 3
+    square: false
+    cards:
+      - type: markdown
+        content: |
+          {%- set s = states('sensor.serena_estimated_time_remaining') | string | trim | lower -%}
+          {%- set hs = s | regex_findall('(\d+)\s*h') -%}
+          {%- set ms = s | regex_findall('(\d+)\s*m') -%}
+          {%- if hs or ms -%}
+          {%- set m = (hs[0] | int if hs else 0) * 60 + (ms[0] | int if ms else 0) -%}
+          {%- elif s | regex_match('^\d+:\d{1,2}$') -%}
+          {%- set p = s.split(':') -%}
+          {%- set m = (p[0] | int) * 60 + (p[1] | int) -%}
+          {%- elif s | regex_match('^\d+(\.\d+)?$') -%}
+          {%- set m = s | float | round(0) | int -%}
+          {%- else -%}
+          {%- set m = -1 -%}
+          {%- endif -%}
+          ⏳ **Time left**<br>
+          {%- if m > 0 %}{{ m // 60 }} h {{ '%02d' % (m % 60) }} min
+          {%- elif m == 0 or s in ['unknown', 'unavailable', ''] %}—
+          {%- else %}{{ s }}{% endif %}
+      - type: markdown
+        content: |
+          {%- set f = states('sensor.serena_firing_time') -%}
+          ⏱️ **Firing for**<br>
+          {%- if f in ['unknown', 'unavailable', ''] %}—
+          {%- else %}{% set fm = f | float(0) | round(0) | int %}{{ fm // 60 }} h {{ '%02d' % (fm % 60) }} min{% endif %}
       - type: markdown
         content: |
           {%- set seen = states('sensor.serena_last_report') -%}
@@ -108,24 +128,13 @@ cards:
           {%- else -%}
           {%- set m = -1 -%}
           {%- endif -%}
+          🏁 **Finishes**<br>
           {%- if m > 0 -%}
-          {%- set left = (m // 60) ~ ' h ' ~ ('%02d' % (m % 60)) ~ ' min' -%}
           {%- set t = base + timedelta(minutes=m) -%}
           {%- set day = 'today' if t.date() == now().date() else 'tomorrow' if (t.date() - now().date()).days == 1 else t.strftime('%a %-d %b') -%}
-          {%- set done = (t.strftime('%-I:%M %p') | lower) ~ ' ' ~ day -%}
-          {%- elif m == 0 or s in ['unknown', 'unavailable', ''] -%}
-          {%- set left = '—' -%}{%- set done = '—' -%}
-          {%- else -%}
-          {%- set left = s -%}{%- set done = '—' -%}
-          {%- endif -%}
-          {%- set f = states('sensor.serena_firing_time') -%}
-          {%- if f in ['unknown', 'unavailable', ''] -%}
-          {%- set fired = '—' -%}
-          {%- else -%}
-          {%- set fm = f | float(0) | round(0) | int -%}
-          {%- set fired = (fm // 60) ~ ' h ' ~ ('%02d' % (fm % 60)) ~ ' min' -%}
-          {%- endif -%}
-          <center>⏳ <b>Time left</b><br>{{ left }}<br><br>⏱️ <b>Firing for</b><br>{{ fired }}<br><br>🏁 <b>Finishes</b><br>{{ done }}{% if age >= 5 %}<br><br><small>⚠️ as of {{ base.strftime('%-I:%M %p') | lower }} ({{ age }} min ago)</small>{% endif %}</center>
+          {{ t.strftime('%-I:%M %p') | lower }} {{ day }}
+          {%- if age >= 5 %}<br><small>⚠️ as of {{ base.strftime('%-I:%M %p') | lower }} ({{ age }} min ago)</small>{% endif %}
+          {%- else %}—{% endif %}
 
   # Firing numbers.
   - type: grid
