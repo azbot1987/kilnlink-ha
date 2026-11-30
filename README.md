@@ -22,6 +22,10 @@ sign-in, `kiln.bartinst.com` for kiln data). The kiln has no local interface. Sk
 doesn't document this API, so it can change without notice. It can't start,
 stop or change a firing.
 
+**Tested with:** a Skutt KM-822 with a KilnLink controller (firmware SDI-1.16,
+free plan). Other KilnLink kilns should work the same way; please open an issue to
+say whether yours does.
+
 **Temperatures:** the controller always sends °F, even when its display is set to
 °C. The integration converts to your Home Assistant unit system.
 
