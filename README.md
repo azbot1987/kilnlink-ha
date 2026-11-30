@@ -82,7 +82,9 @@ dashboard's raw configuration editor.
 **Status card:** `homeassistant/kiln_card.yaml` is a single card for any
 dashboard (Add card > Manual): current mode and program, alarm/error banners,
 temperature gauge, firing numbers, the program's steps with the current one
-highlighted, a 12-hour chart and lifetime stats. Built-in cards only.
+highlighted, a 12-hour chart and lifetime stats. Built-in cards only. It only
+shows while the kiln is firing or above 50° (cooling down); delete the
+`visibility:` section at the end to always show it.
 
 ### Using the dashboard and card
 

@@ -195,3 +195,14 @@ cards:
       · firmware {{ states('sensor.serena_firmware') }}
       {% if seen not in ['unknown', 'unavailable'] %}· updated {{ relative_time(as_datetime(seen)) }} ago{% endif %}
       </small>
+# Only show the card while the kiln is firing or still above 50° (cooling down).
+# Remove this section to always show it.
+visibility:
+  - condition: or
+    conditions:
+      - condition: state
+        entity_id: binary_sensor.serena_firing
+        state: 'on'
+      - condition: numeric_state
+        entity_id: sensor.serena_temperature
+        above: 50
