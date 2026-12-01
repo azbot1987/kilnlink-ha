@@ -56,6 +56,16 @@ async def test_metric_conversion(hass: HomeAssistant, aioclient_mock, login_resp
     assert round(float(state.state)) == 22
 
 
+async def test_power_up_zero_reading_is_unknown(hass: HomeAssistant, aioclient_mock, login_response, kilns_view):
+    # The kiln reports t1 = 0°F for one update while it powers up; that isn't a real temperature.
+    kiln = kilns_view["kilns"][0]
+    kiln["status"]["t1"] = 0
+    await _setup(hass, aioclient_mock, login_response, kilns_view)
+    assert hass.states.get("sensor.serena_temperature").state == "unknown"
+    # The set point really is 0 while idle, so it still shows 0.
+    assert float(hass.states.get("sensor.serena_set_point").state) < -17
+
+
 async def test_firing_lifecycle_events(hass: HomeAssistant, aioclient_mock, login_response, kilns_view):
     kiln = kilns_view["kilns"][0]
     kiln["status"]["mode"] = "Firing"

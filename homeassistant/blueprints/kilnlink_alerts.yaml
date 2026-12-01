@@ -89,6 +89,7 @@ trigger:
 variables:
   firing_sensor: !input firing_sensor
   temperature_sensor: !input temperature_sensor
+  open_temperature: !input open_temperature
 
 action:
   - choose:
@@ -129,7 +130,14 @@ action:
             type: notify
             title: "Kiln stopped reporting"
             message: "No update from the kiln for 15+ minutes while firing. Check the kiln in person."
-      - conditions: "{{ trigger.id == 'cooled' and is_state(firing_sensor, 'off') }}"
+      # Only a real cool-down: the previous reading was at/above the threshold and recent.
+      # If the kiln was switched off while still warm, its last reading sits there for hours
+      # and the first reading at power-up would otherwise look like it just cooled down.
+      - conditions: >
+          {{ trigger.id == 'cooled' and is_state(firing_sensor, 'off')
+             and trigger.from_state.state | float(0) >= open_temperature | float
+             and trigger.to_state.state | float(-100) > -10
+             and (now() - trigger.from_state.last_changed).total_seconds() < 3600 }}
         sequence:
           - device_id: !input phone
             domain: mobile_app

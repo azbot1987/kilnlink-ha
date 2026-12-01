@@ -31,6 +31,13 @@ def _temp(v: Any) -> float | None:
     return None if n is None or n >= 9000 else n
 
 
+def _reading(v: Any) -> float | None:
+    """A live thermocouple/board reading. The kiln sends exactly 0°F while it powers
+    up (shown as -17.8°C), so 0 is treated as no reading rather than a real temperature."""
+    n = _temp(v)
+    return None if n == 0 else n
+
+
 def _minutes(h: Any, m: Any) -> float | None:
     hh, mm = _num(h), _num(m)
     return None if hh is None and mm is None else (hh or 0) * 60 + (mm or 0)
@@ -49,11 +56,11 @@ TEMP = dict(device_class=SensorDeviceClass.TEMPERATURE,
 
 SENSORS: tuple[KilnSensorDescription, ...] = (
     KilnSensorDescription(key="temperature", name="Temperature",
-                          value=lambda k: _temp(status(k).get("t1")), **TEMP),
+                          value=lambda k: _reading(status(k).get("t1")), **TEMP),
     KilnSensorDescription(key="temperature_2", name="Temperature zone 2", multi_zone_only=True,
-                          value=lambda k: _temp(status(k).get("t2")), **TEMP),
+                          value=lambda k: _reading(status(k).get("t2")), **TEMP),
     KilnSensorDescription(key="temperature_3", name="Temperature zone 3", multi_zone_only=True,
-                          value=lambda k: _temp(status(k).get("t3")), **TEMP),
+                          value=lambda k: _reading(status(k).get("t3")), **TEMP),
     KilnSensorDescription(key="set_point", name="Set point",
                           value=lambda k: _temp(firing(k).get("set_pt")), **TEMP),
     KilnSensorDescription(key="max_temp", name="Max temperature this firing",
@@ -108,7 +115,7 @@ SENSORS: tuple[KilnSensorDescription, ...] = (
                           value=lambda k: (status(k).get("error") or {}).get("err_text")),
     KilnSensorDescription(key="board_temp", name="Controller board temperature",
                           entity_category=EntityCategory.DIAGNOSTIC,
-                          value=lambda k: _temp(status(k).get("board_t")), **TEMP),
+                          value=lambda k: _reading(status(k).get("board_t")), **TEMP),
     KilnSensorDescription(key="last_seen", name="Last report",
                           device_class=SensorDeviceClass.TIMESTAMP,
                           entity_category=EntityCategory.DIAGNOSTIC, value=last_seen),
