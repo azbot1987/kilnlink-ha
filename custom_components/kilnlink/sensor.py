@@ -32,8 +32,8 @@ def _temp(v: Any) -> float | None:
 
 
 def _reading(v: Any) -> float | None:
-    """A live thermocouple/board reading. The kiln sends exactly 0°F while it powers
-    up (shown as -17.8°C), so 0 is treated as no reading rather than a real temperature."""
+    """A reading where 0°F means "none": the kiln sends t1 = 0 while it powers up and
+    set_pt = 0 when it isn't firing (both shown as -17.8°C), so 0 is treated as unknown."""
     n = _temp(v)
     return None if n == 0 else n
 
@@ -62,7 +62,7 @@ SENSORS: tuple[KilnSensorDescription, ...] = (
     KilnSensorDescription(key="temperature_3", name="Temperature zone 3", multi_zone_only=True,
                           value=lambda k: _reading(status(k).get("t3")), **TEMP),
     KilnSensorDescription(key="set_point", name="Set point",
-                          value=lambda k: _temp(firing(k).get("set_pt")), **TEMP),
+                          value=lambda k: _reading(firing(k).get("set_pt")), **TEMP),
     KilnSensorDescription(key="max_temp", name="Max temperature this firing",
                           value=lambda k: _temp(firing(k).get("max_temp")), **TEMP),
     KilnSensorDescription(key="mode", name="Mode", icon="mdi:fire",
